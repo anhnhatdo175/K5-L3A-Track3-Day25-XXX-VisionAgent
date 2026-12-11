@@ -26,13 +26,6 @@ INDIVIDUAL — mỗi thành viên tự khai đóng góp và điều đã học.
 
 Mỗi thành viên sao chép mục mẫu bên dưới, đổi tiêu đề thành họ tên không dấu và MSSV của mình, rồi **tự** điền.
 
-## HoVaTen-MSSV
-
-- Vai trò:
-- Phần đã làm (file / commit):
-- Điều đã hiểu được:
-- Khó khăn và cách xử lý:
-
 ## NguyenCanhHieu-2A202603667
 
 - **Vai trò:** Infra & Sweep Lead.
@@ -49,3 +42,24 @@ Mỗi thành viên sao chép mục mẫu bên dưới, đổi tiêu đề thành
   - Khi cài thư viện, pip báo xung đột (torchtune cần datasets). Đã xác nhận cảnh báo này không ảnh hưởng tới server nên bỏ qua.
   - Colab tự ngắt sau một thời gian không dùng, chạy lại Bước 5 thì báo `No module named 'qwen_vl_utils'`. Cách xử lý: chạy lại từ ô cài thư viện, rồi nạp model, rồi chạy server. Sau đó set lại `VLM_BASE_URL` vì URL ngrok đã đổi.
   - Trên Windows, console báo lỗi `UnicodeEncodeError`. Sửa bằng cách đặt `PYTHONIOENCODING=utf-8`.
+
+## TODO_HoVaTen-MSSV (Data & Probe Lead)
+
+- **Vai trò:** Data & Probe Lead.
+- **Phần đã làm (file / commit):** TODO. Gợi ý: `submission/images/`, `gold.jsonl`, `src/lab25/geometry.py`, `convention_probe.json`, `converter.py`.
+- **Điều đã hiểu được:** TODO
+- **Khó khăn và cách xử lý:** TODO
+
+## TODO_HoVaTen-MSSV (Core Pipeline Lead)
+
+- **Vai trò:** Core Pipeline Lead.
+- **Phần đã làm (file / commit):** TODO. Gợi ý: `enforce_consistency` trong `src/lab25/pipeline.py`, `predictions_main.jsonl`, `overlays/`, mục 7 report.
+- **Điều đã hiểu được:** TODO
+- **Khó khăn và cách xử lý:** TODO
+
+## TODO_HoVaTen-MSSV (Stress Test & QA Lead)
+
+- **Vai trò:** Stress Test & QA Lead.
+- **Phần đã làm (file / commit):** TODO. Gợi ý: `DEFENDED_SYSTEM_PROMPT` trong `src/lab25/prompts.py`, `predictions_stress.jsonl`, `report.md`, rà soát trước khi nộp.
+- **Điều đã hiểu được:** TODO
+- **Khó khăn và cách xử lý:** TODO
