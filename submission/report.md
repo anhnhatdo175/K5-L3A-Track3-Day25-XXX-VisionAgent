@@ -1,6 +1,6 @@
 # Lab 25 — Báo cáo nhóm: Decision-with-Region Evidence (Qwen3-VL-4B host trên Colab T4)
 
-**Nhóm:** TODO (khớp `group_name` trong group_info.json)  
+**Nhóm:** XXX (khớp `group_name` trong group_info.json)  
 **Model & hạ tầng:** `Qwen/Qwen3-VL-4B-Instruct`, lượng tử hoá 4-bit NF4 (bitsandbytes), chạy trên Colab Tesla T4 (VRAM lúc nạp model ≈ 2.8 GB), server FastAPI kiểu OpenAI, mở ra ngoài qua ngrok. Mọi lời gọi model đều ghi vào `raw_traces.jsonl` từ **một máy duy nhất**.
 
 ## 0. Thành viên & phân công
@@ -9,7 +9,7 @@
 |---|---|---|---|
 | Nguyễn Cảnh Hiếu | 2A202603667 | Infra & Sweep Lead | Host Qwen3-VL-4B trên Colab T4 (notebook + ngrok), giữ endpoint ổn định và chia sẻ URL/key trong nhóm; chạy Bước 4 token sweep (`token_sweep.csv`, sweet spot 50176); máy duy nhất gọi model nên giữ chuỗi `raw_traces.jsonl` |
 | Đỗ Nhật Anh | 2A202603701 | Data & Probe Lead | Gom 13 ảnh BYOD (probe + ảnh Wikimedia Commons), che PII, gán nhãn `gold.jsonl`; viết `geometry.py` (`iou`, `box_errors`, `prediction_errors`, `wilson_ci`); Bước 3 convention probe → `convention_probe.json`, chốt `converter.py` = norm1000/xyxy |
-| TODO | TODO | Core Pipeline Lead | Viết `enforce_consistency` (Bước 5); chạy main → `predictions_main.jsonl`; vẽ `overlays/`; phân tích ca chữ viết tay `inv_01` cho mục 7 |
+| Trần Thái Hưng | 2A202603557 | Core Pipeline Lead | Viết `enforce_consistency` (Bước 5); chạy main → `predictions_main.jsonl`; vẽ `overlays/`; phân tích ca chữ viết tay `inv_01` cho mục 7 |
 | Đặng Thùy Dung | 2A202604116 | Stress Test & QA Lead | Viết `DEFENDED_SYSTEM_PROMPT` (Zero-Trust); chạy abstention & injection baseline/defended (Bước 7) → `predictions_stress.jsonl`; viết report các mục còn lại; rà soát (`run_lab.py check`, pytest) trước khi nộp |
 
 ## 1. Dataset (BYOD)

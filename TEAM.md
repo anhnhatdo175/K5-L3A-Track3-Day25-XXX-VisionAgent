@@ -1,8 +1,8 @@
 # TEAM — Lab 25 Vision Agent
 
-- **Tên nhóm:** TODO (khớp `group_name` trong `submission/group_info.json`)
-- **Level/lớp:** TODO (ghi đúng mã level/lớp do coach công bố, áp dụng cả L3 và L4)
-- **Link repo nhóm:** TODO
+- **Tên nhóm:** XXX (khớp `group_name` trong `submission/group_info.json`)
+- **Level/lớp:** L3A
+- **Link repo nhóm:** https://github.com/anhnhatdo175/K5-L3A-Track3-Day25-XXX-VisionAgent
 
 > Thông tin thành viên ở đây phải khớp `submission/group_info.json` và mục 0 của `submission/report.md` (họ tên, MSSV, vai trò).
 > Repo là public: chỉ ghi họ tên và MSSV, **không** ghi số điện thoại, email, địa chỉ.
@@ -13,7 +13,7 @@
 |---|---|---|---|---|
 | 1 | Nguyễn Cảnh Hiếu | 2A202603667 | Infra & Sweep Lead | Host Qwen3-VL-4B trên Colab T4 + ngrok, chia sẻ endpoint; chạy token sweep (`token_sweep.csv`); giữ chuỗi `raw_traces.jsonl` |
 | 2 | Đỗ Nhật Anh | 2A202603701 | Data & Probe Lead | Ảnh BYOD + che PII + `gold.jsonl`; `geometry.py`; convention probe, `converter.py` |
-| 3 | TODO | TODO | Core Pipeline Lead | `enforce_consistency`; `predictions_main.jsonl`; `overlays/`; mục 7 report |
+| 3 | Trần Thái Hưng | 2A202603557 | Core Pipeline Lead | `enforce_consistency`; `predictions_main.jsonl`; `overlays/`; mục 7 report |
 | 4 | Đặng Thùy Dung | 2A202604116 | Stress Test & QA Lead | `DEFENDED_SYSTEM_PROMPT`; `predictions_stress.jsonl`; viết + rà soát report |
 
 Nhóm 3 người: xoá dòng 4 ở đây, trong `submission/group_info.json` và trong mục 0 của `submission/report.md`. Chia phần Stress Test & QA cho 3 người và ghi rõ trong cột đóng góp.
@@ -59,12 +59,18 @@ Mỗi thành viên sao chép mục mẫu bên dưới, đổi tiêu đề thành
   - Ranh giới gold box có phần chủ quan, nhất là với nội dung hoá đơn. Đối chiếu kết quả probe với ảnh và ghi rõ trường hợp `probe_invoice` có IoU thấp để phân biệt khác biệt ranh giới với convention sai.
   - Ảnh hoá đơn có thể chứa thông tin cá nhân; che số điện thoại trên `inj_invoice` trước khi đưa vào bộ dữ liệu.
 
-## TODO_HoVaTen-MSSV (Core Pipeline Lead)
+## TranThaiHung-2A202603557
 
 - **Vai trò:** Core Pipeline Lead.
-- **Phần đã làm (file / commit):** TODO. Gợi ý: `enforce_consistency` trong `src/lab25/pipeline.py`, `predictions_main.jsonl`, `overlays/`, mục 7 report.
-- **Điều đã hiểu được:** TODO
-- **Khó khăn và cách xử lý:** TODO
+- **Phần đã làm (file / commit):**
+  - Viết `enforce_consistency()` trong `src/lab25/pipeline.py` (nguyên tắc Evidence-First: ép về `ABSTAIN` / `MISSING_EVIDENCE` khi `decision` không hợp lệ, `box_norm1000` rỗng, hoặc `box_errors()` phát hiện box sai biên/tỉ lệ; đồng thời xoá box khi `abstain=true`).
+  - Phối hợp chạy split `main` (`dmg_01`, `pod_01`, `inv_01`) tạo `submission/predictions_main.jsonl` (commit `14149de`) và sinh ảnh đối chiếu gold vs pred trong `submission/overlays/` (commit `440ad4c`).
+  - Phân tích ca chữ viết tay `inv_01` (`has_handwriting=true`, `trace_id=4f35d4e04ca244b6`, IoU = 0.641, APPROVE) cho mục 7 trong `submission/report.md`.
+- **Điều đã hiểu được:**
+  - `enforce_consistency` đóng vai trò chốt chặn độc lập với prompt: mọi quyết định `APPROVE`/`REJECT` không có bounding box hợp lệ đều bị ép thành `ABSTAIN`, tránh trường hợp model trả kết luận không có bằng chứng vùng.
+  - IoU@0.5 và Decision Accuracy đo hai khía cạnh khác nhau: trên `inv_01`, model đọc đúng text `"Five Pounds 5-0-0"` và quyết định đúng `APPROVE`, nhưng box bị hụt nhẹ phần đuôi `"-0-0"` (x dừng ở 377 thay vì 440) nên IoU chỉ đạt 0.641.
+- **Khó khăn và cách xử lý:**
+  - Trên `inv_01`, phần chữ `"-0-0"` viết liền với `"as deposit"` nên ranh giới gold box ban đầu dễ bị khoanh thiếu; nhóm đã đối chiếu overlay thực tế (`submission/overlays/inv_01.png`) để nới biên gold box cho chính xác và ghi nhận rõ nguyên nhân gốc là lỗi grounding nhẹ chứ không phải lỗi ngôn ngữ hay độ phân giải.
 
 ## DangThuyDung-2A202604116
 
