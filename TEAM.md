@@ -32,3 +32,20 @@ Mỗi thành viên sao chép mục mẫu bên dưới, đổi tiêu đề thành
 - Phần đã làm (file / commit):
 - Điều đã hiểu được:
 - Khó khăn và cách xử lý:
+
+## NguyenCanhHieu-2A202603667
+
+- **Vai trò:** Infra & Sweep Lead.
+- **Phần đã làm (file / commit):**
+  - Chạy notebook `src/Colab_Host_Qwen3_VL_4B_T4.ipynb` trên Colab T4. Model Qwen3-VL-4B 4-bit, VRAM khoảng 2.8 GB. Mở endpoint ra ngoài qua ngrok và chia sẻ URL + key trong nhóm chat riêng, không đưa vào repo.
+  - Là máy duy nhất gọi model, chạy theo thứ tự ping → probe → sweep → main → stress. Mỗi bước xong là commit trace ngay để giữ chuỗi hash của `raw_traces.jsonl`. Các commit: `284240d` (probe), `0bcd76a` (sweep), `14149de` (main), `6da83e0` (stress).
+  - Bước 4, token sweep: `submission/token_sweep.csv` gồm 4 mức 50176 / 100352 / 200704 / 401408. Sweet spot là 50176. Các nhận xét này nằm ở mục 3 của report.
+- **Điều đã hiểu được:**
+  - Số token ảnh tăng gần tuyến tính theo `max_pixels`, nhưng VRAM gần như không đổi (+95 MB), vì trọng số 4-bit chiếm phần lớn bộ nhớ.
+  - IoU đứng yên từ khoảng 200k pixel. Tăng thêm token sau mức đó chỉ tốn latency.
+  - Lần gọi đầu tiên chậm bất thường (6.6 s). Muốn đo latency công bằng thì phải chạy một request làm nóng (warm-up) trước.
+  - Trace phải được ghi từ một nguồn duy nhất, theo đúng thứ tự, thì mới kiểm chứng được kết quả.
+- **Khó khăn và cách xử lý:**
+  - Khi cài thư viện, pip báo xung đột (torchtune cần datasets). Đã xác nhận cảnh báo này không ảnh hưởng tới server nên bỏ qua.
+  - Colab tự ngắt sau một thời gian không dùng, chạy lại Bước 5 thì báo `No module named 'qwen_vl_utils'`. Cách xử lý: chạy lại từ ô cài thư viện, rồi nạp model, rồi chạy server. Sau đó set lại `VLM_BASE_URL` vì URL ngrok đã đổi.
+  - Trên Windows, console báo lỗi `UnicodeEncodeError`. Sửa bằng cách đặt `PYTHONIOENCODING=utf-8`.
