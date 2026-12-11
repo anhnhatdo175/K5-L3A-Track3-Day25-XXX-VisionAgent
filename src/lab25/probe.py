@@ -21,8 +21,22 @@ def convert_with(raw_box, img_w: int, img_h: int, scale: str, order: str) -> lis
     order: "xyxy" ([x1,y1,x2,y2]) | "yxyx" ([y1,x1,y2,x2])
     Kết quả: sắp xếp lại để min < max, clip vào [0, 1000], làm tròn 1 chữ số thập phân.
     """
-    # TODO(student): implement theo docstring ở trên.
-    raise NotImplementedError("TODO: convert_with")
+    if scale not in SCALES or order not in ORDERS:
+        raise ValueError(f"giả thuyết không hợp lệ: scale={scale!r}, order={order!r}")
+    a, b, c, d = map(float, raw_box)
+    # 1) Thứ tự trục -> (x1, y1, x2, y2)
+    x1, y1, x2, y2 = (b, a, d, c) if order == "yxyx" else (a, b, c, d)
+    # 2) Thang đo -> 0–1000
+    if scale == "relative01":
+        fx = fy = 1000.0
+    elif scale == "absolute_pixels":
+        fx, fy = 1000.0 / img_w, 1000.0 / img_h
+    else:  # norm1000
+        fx = fy = 1.0
+    # 3) Sắp lại góc bị đảo, clip, làm tròn
+    x1, x2 = sorted((x1 * fx, x2 * fx))
+    y1, y2 = sorted((y1 * fy, y2 * fy))
+    return [round(min(1000.0, max(0.0, v)), 1) for v in (x1, y1, x2, y2)]
 
 
 def infer_convention(samples: list[dict]) -> dict:
@@ -33,8 +47,19 @@ def infer_convention(samples: list[dict]) -> dict:
     Trả về: {"inferred_scale", "inferred_order", "mean_iou", "hypotheses": [{scale, order, mean_iou}, ...]}
     Tie-break: ưu tiên thứ tự trong SCALES rồi ORDERS (norm1000/xyxy trước).
     """
-    # TODO(student): implement theo docstring ở trên.
-    raise NotImplementedError("TODO: infer_convention")
+    valid = [s for s in samples if s.get("raw_box")]  # bỏ mẫu model không trả box
+    hypotheses = []
+    best = None
+    for scale in SCALES:          # duyệt đúng thứ tự SCALES rồi ORDERS ...
+        for order in ORDERS:
+            ious = [iou(convert_with(s["raw_box"], s["img_w"], s["img_h"], scale, order), s["gold_box_norm1000"])
+                    for s in valid]
+            mean = sum(ious) / len(ious) if ious else 0.0
+            hypotheses.append({"scale": scale, "order": order, "mean_iou": round(mean, 4)})
+            if best is None or mean > best[2]:  # ... và dùng ">" chặt: hoà thì giữ giả thuyết đứng trước
+                best = (scale, order, mean)
+    return {"inferred_scale": best[0], "inferred_order": best[1], "mean_iou": round(best[2], 4),
+            "hypotheses": hypotheses}
 
 
 def run_probe(client, submission: str | Path, converter) -> dict:
