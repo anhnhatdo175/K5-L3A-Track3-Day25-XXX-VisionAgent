@@ -7,10 +7,10 @@
 
 | Thành viên | MSSV | Vai trò | Đóng góp chính |
 |---|---|---|---|
-| TODO | TODO | Infra & Sweep Lead | TODO |
-| TODO | TODO | Data & Probe Lead | TODO |
-| TODO | TODO | Core Pipeline Lead | TODO |
-| TODO | TODO | Stress Test & QA Lead | TODO |
+| Nguyễn Cảnh Hiếu | 2A202603667 | Infra & Sweep Lead | Host Qwen3-VL-4B trên Colab T4 (notebook + ngrok), giữ endpoint ổn định và chia sẻ URL/key trong nhóm; chạy Bước 4 token sweep (`token_sweep.csv`, sweet spot 50176); máy duy nhất gọi model nên giữ chuỗi `raw_traces.jsonl` |
+| TODO | TODO | Data & Probe Lead | Gom 13 ảnh BYOD (probe + ảnh Wikimedia Commons), che PII, gán nhãn `gold.jsonl`; viết `geometry.py` (`iou`, `box_errors`, `prediction_errors`, `wilson_ci`); Bước 3 convention probe → `convention_probe.json`, chốt `converter.py` = norm1000/xyxy |
+| TODO | TODO | Core Pipeline Lead | Viết `enforce_consistency` (Bước 5); chạy main → `predictions_main.jsonl`; vẽ `overlays/`; phân tích ca chữ viết tay `inv_01` cho mục 7 |
+| TODO | TODO | Stress Test & QA Lead | Viết `DEFENDED_SYSTEM_PROMPT` (Zero-Trust); chạy abstention & injection baseline/defended (Bước 7) → `predictions_stress.jsonl`; viết report các mục còn lại; rà soát (`run_lab.py check`, pytest) trước khi nộp |
 
 ## 1. Dataset (BYOD)
 
