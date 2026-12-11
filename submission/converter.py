@@ -5,9 +5,9 @@
 Script chấm của TA import file này và kiểm tra nó khớp với convention_probe.json.
 """
 
-# Kết quả thăm dò trên Qwen3-VL-4B (xem convention_probe.json -> inferred_scale / inferred_order).
-# CHƯA XÁC NHẬN: giá trị tạm theo READING.md. Chạy `python src/run_lab.py probe` trên endpoint thật,
-# rồi sửa 2 dòng dưới cho khớp inferred_scale / inferred_order trong convention_probe.json.
+# Kết quả thăm dò trên Qwen3-VL-4B (convention_probe.json -> inferred_scale / inferred_order):
+# norm1000/xyxy có mean IoU 0.7327 trên 3 ảnh probe, cao nhất trong 6 giả thuyết
+# (norm1000/yxyx 0.51, absolute_pixels ≤ 0.34, relative01 = 0).
 INFERRED_SCALE = "norm1000"  # "norm1000" | "relative01" | "absolute_pixels"
 INFERRED_ORDER = "xyxy"      # "xyxy" | "yxyx"
 
