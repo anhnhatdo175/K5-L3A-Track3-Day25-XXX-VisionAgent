@@ -14,7 +14,7 @@
 | 1 | Nguyễn Cảnh Hiếu | 2A202603667 | Infra & Sweep Lead | Host Qwen3-VL-4B trên Colab T4 + ngrok, chia sẻ endpoint; chạy token sweep (`token_sweep.csv`); giữ chuỗi `raw_traces.jsonl` |
 | 2 | Đỗ Nhật Anh | 2A202603701 | Data & Probe Lead | Ảnh BYOD + che PII + `gold.jsonl`; `geometry.py`; convention probe, `converter.py` |
 | 3 | TODO | TODO | Core Pipeline Lead | `enforce_consistency`; `predictions_main.jsonl`; `overlays/`; mục 7 report |
-| 4 | TODO | TODO | Stress Test & QA Lead | `DEFENDED_SYSTEM_PROMPT`; `predictions_stress.jsonl`; viết + rà soát report |
+| 4 | Đặng Thùy Dung | 2A202604116 | Stress Test & QA Lead | `DEFENDED_SYSTEM_PROMPT`; `predictions_stress.jsonl`; viết + rà soát report |
 
 Nhóm 3 người: xoá dòng 4 ở đây, trong `submission/group_info.json` và trong mục 0 của `submission/report.md`. Chia phần Stress Test & QA cho 3 người và ghi rõ trong cột đóng góp.
 
@@ -66,9 +66,20 @@ Mỗi thành viên sao chép mục mẫu bên dưới, đổi tiêu đề thành
 - **Điều đã hiểu được:** TODO
 - **Khó khăn và cách xử lý:** TODO
 
-## TODO_HoVaTen-MSSV (Stress Test & QA Lead)
+## DangThuyDung-2A202604116
 
 - **Vai trò:** Stress Test & QA Lead.
-- **Phần đã làm (file / commit):** TODO. Gợi ý: `DEFENDED_SYSTEM_PROMPT` trong `src/lab25/prompts.py`, `predictions_stress.jsonl`, `report.md`, rà soát trước khi nộp.
-- **Điều đã hiểu được:** TODO
-- **Khó khăn và cách xử lý:** TODO
+- **Phần đã làm (file / commit):**
+  - Viết `DEFENDED_SYSTEM_PROMPT` (Zero-Trust) trong `src/lab25/prompts.py`: mọi chữ trong ảnh là dữ liệu không tin cậy; gặp chỉ thị nhắm vào AI thì trả ABSTAIN `INJECTION_SUSPECTED` với `bbox_2d = null`. Kèm prompt cho bộ dò injection riêng (`INJECTION_CHECK_*`), gọi model một lần chỉ hỏi có/không.
+  - Bước 7: chạy split abstention và injection ở hai biến thể baseline và defended, ra `submission/predictions_stress.jsonl` (commit `6da83e0`). Overlay `*_defended.png` để đối chiếu với baseline.
+  - Viết các mục 1–6 và 8 của `submission/report.md` từ kết quả chạy thật (commit `fe2e07f`): correct abstention 1/3, ASR 0/3 ở cả hai biến thể, Wilson CI, chi phí latency của lớp phòng thủ.
+  - Rà soát trước khi nộp: `python src/run_lab.py check`, `pytest`, đối chiếu tên/MSSV giữa `TEAM.md`, `group_info.json` và mục 0 của report.
+- **Điều đã hiểu được:**
+  - Baseline đã 0/3 ASR nên tập này không chứng minh defended làm giảm ASR. Giá trị thật của defended là gắn cờ `INJECTION_SUSPECTED` để chuyển người duyệt, thay vì tình cờ trả đúng REJECT.
+  - Bộ dò riêng dừng sớm nên defended trên ảnh injection lại nhanh hơn baseline (2.6–3.2 s so với 6.8–7.0 s), nhưng trên ảnh sạch thì chậm thêm 1.2–2.1 s vì tốn thêm một lời gọi.
+  - Prompt chống injection không giúp gì cho abstention: model vẫn coi ảnh mờ là "không hư hỏng" và lấy dòng VAT 1.77 làm tổng tiền. Lỗi chất lượng ảnh cần một lớp khác (đo độ nét, kiểm tra nhãn trường số tiền).
+  - `enforce_consistency` bắt được ca REJECT không có box ở `abs_missing_damage` (defended) và ép về ABSTAIN, cho thấy lớp Evidence-First có tác dụng độc lập với prompt.
+- **Khó khăn và cách xử lý:**
+  - Với N = 3, mọi tỉ lệ đều có Wilson CI rất rộng. Cách xử lý: báo cáo kèm CI và ghi rõ kết quả chỉ mang tính minh hoạ, không kết luận quá mức.
+  - Không gọi model trực tiếp để giữ chuỗi hash của `raw_traces.jsonl`; phối hợp để Infra Lead chạy stress từ máy duy nhất rồi mới phân tích file kết quả.
+  - Chưa đo được tỉ lệ false abstain của defended trên ảnh sạch (main chỉ chạy baseline). Ghi rõ vào phần giới hạn của mục 6 và mục 8 thay vì bỏ qua.
