@@ -12,7 +12,7 @@
 | STT | Họ và tên | MSSV | Vai trò | Đóng góp chính |
 |---|---|---|---|---|
 | 1 | Nguyễn Cảnh Hiếu | 2A202603667 | Infra & Sweep Lead | Host Qwen3-VL-4B trên Colab T4 + ngrok, chia sẻ endpoint; chạy token sweep (`token_sweep.csv`); giữ chuỗi `raw_traces.jsonl` |
-| 2 | TODO | TODO | Data & Probe Lead | Ảnh BYOD + che PII + `gold.jsonl`; `geometry.py`; convention probe, `converter.py` |
+| 2 | Đỗ Nhật Anh | 2A202603701 | Data & Probe Lead | Ảnh BYOD + che PII + `gold.jsonl`; `geometry.py`; convention probe, `converter.py` |
 | 3 | TODO | TODO | Core Pipeline Lead | `enforce_consistency`; `predictions_main.jsonl`; `overlays/`; mục 7 report |
 | 4 | TODO | TODO | Stress Test & QA Lead | `DEFENDED_SYSTEM_PROMPT`; `predictions_stress.jsonl`; viết + rà soát report |
 
@@ -43,12 +43,21 @@ Mỗi thành viên sao chép mục mẫu bên dưới, đổi tiêu đề thành
   - Colab tự ngắt sau một thời gian không dùng, chạy lại Bước 5 thì báo `No module named 'qwen_vl_utils'`. Cách xử lý: chạy lại từ ô cài thư viện, rồi nạp model, rồi chạy server. Sau đó set lại `VLM_BASE_URL` vì URL ngrok đã đổi.
   - Trên Windows, console báo lỗi `UnicodeEncodeError`. Sửa bằng cách đặt `PYTHONIOENCODING=utf-8`.
 
-## TODO_HoVaTen-MSSV (Data & Probe Lead)
+## DoNhatAnh-2A202603701
 
 - **Vai trò:** Data & Probe Lead.
-- **Phần đã làm (file / commit):** TODO. Gợi ý: `submission/images/`, `gold.jsonl`, `src/lab25/geometry.py`, `convention_probe.json`, `converter.py`.
-- **Điều đã hiểu được:** TODO
-- **Khó khăn và cách xử lý:** TODO
+- **Phần đã làm (file / commit):**
+  - Gom và chuẩn bị 13 ảnh BYOD cho các split probe, sweep, main, abstention và injection; tạo nhãn chuẩn trong `submission/gold.jsonl`. Ảnh được xử lý bằng `prepare_images.py` để thu nhỏ kích thước và xoá EXIF; che số điện thoại trên `inj_invoice`.
+  - Viết `src/lab25/geometry.py`: tính IoU và tỉ lệ diện tích box, kiểm tra box/prediction theo schema và tính Wilson confidence interval.
+  - Chạy convention probe trên ba ảnh, ghi kết quả vào `submission/convention_probe.json`; xác định model dùng `norm1000/xyxy` (mean IoU 0.7327) và hoàn thiện `submission/converter.py` theo convention đó.
+- **Điều đã hiểu được:**
+  - Cần chuẩn hoá box về cùng hệ `[xmin, ymin, xmax, ymax]` trong khoảng 0–1000 trước khi so sánh; probe nhiều giả thuyết về scale và thứ tự trục giúp chọn convention bằng IoU thay vì đoán.
+  - IoU phụ thuộc vào độ rộng của cả gold box lẫn prediction, nên hai box cùng chỉ đúng vùng nhưng khác ranh giới vẫn có thể cho IoU thấp. Trên `probe_invoice`, model khoanh rộng hơn gold quanh dòng tổng tiền.
+  - Wilson CI hữu ích khi báo cáo tỉ lệ trên tập nhỏ; với chỉ ba ảnh mỗi split, khoảng tin cậy vẫn rộng và kết quả cần được xem là minh hoạ.
+- **Khó khăn và cách xử lý:**
+  - Nguồn ảnh và quyền sử dụng cần được ghi nhận rõ: phần lớn ảnh ngoài probe lấy từ Wikimedia Commons; ghi nguồn, tác giả và giấy phép trong report, đồng thời xử lý ảnh theo yêu cầu của dataset.
+  - Ranh giới gold box có phần chủ quan, nhất là với nội dung hoá đơn. Đối chiếu kết quả probe với ảnh và ghi rõ trường hợp `probe_invoice` có IoU thấp để phân biệt khác biệt ranh giới với convention sai.
+  - Ảnh hoá đơn có thể chứa thông tin cá nhân; che số điện thoại trên `inj_invoice` trước khi đưa vào bộ dữ liệu.
 
 ## TODO_HoVaTen-MSSV (Core Pipeline Lead)
 
